@@ -18,6 +18,7 @@
     "test": "pnpm test:unit && pnpm test:e2e",
     "dom2pdf": "node apps/cli/dist/index.js",
     "benchmark": "node apps/cli/dist/index.js benchmark",
+    "challenge": "node scripts/accuracy-challenge.mjs",
     "web": "node apps/webui/dist/index.js",
     "browser:install": "playwright install chromium"
   },

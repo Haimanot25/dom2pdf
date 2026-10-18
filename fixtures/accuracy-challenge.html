@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accuracy challenge: one page, four modern-web patterns</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #14181f; line-height: 1.5; }
+  header { padding: 20px 28px; border-bottom: 2px solid #14181f; }
+  h1 { margin: 0 0 8px; font-size: 28px; }
+  section { padding: 20px 28px; min-height: 78vh; box-sizing: border-box; border-bottom: 1px solid #d7dce3; }
+  .reveal { opacity: 0; transition: opacity 0.2s linear; }
+  .reveal.revealed { opacity: 1; }
+  section h2 { font-size: 22px; margin: 0 0 12px; }
+  #late-banner { background: #f4f6f9; }
+  #lazy-status { font-weight: 600; }
+  .spacer { height: 2200px; padding: 20px 28px; box-sizing: border-box; color: #6b7280; }
+</style>
+</head>
+<body>
+  <!--
+    Accuracy challenge fixture: one realistic page carrying the four patterns
+    that break naive print-to-PDF captures. Every gated block carries a
+    CHAL-* marker, so content presence is measurable by text extraction from
+    the produced PDF rather than by eyeballing pixels.
+
+      CHAL-STATIC-*  control markers, visible the moment the page loads
+      CHAL-LATE-1    injected by a fetch that resolves long after `load`
+      CHAL-REVEAL-*  sections at opacity 0 until an IntersectionObserver
+                     reveals them on scroll (Wix/AOS-style pages)
+      CHAL-FEED-*    comment feed appended by fetch-on-scroll (infinite scroll)
+      CHAL-LAZY-1    chart caption set only once a below-the-fold image,
+                     swapped in from data-src on scroll, has loaded
+  -->
+  <header>
+    <h1>Acme Analytics — quarterly report</h1>
+    <p>CHAL-STATIC-1: visible the moment the page loads.</p>
+    <p>CHAL-STATIC-2: also visible immediately; control markers.</p>
+  </header>
+
+  <section id="late-banner">Loading the summary banner…</section>
+
+  <section class="reveal" id="r1"><h2>Revenue</h2><p>CHAL-REVEAL-1</p></section>
+  <section class="reveal" id="r2"><h2>Retention</h2><p>CHAL-REVEAL-2</p></section>
+  <section class="reveal" id="r3"><h2>Reliability</h2><p>CHAL-REVEAL-3</p></section>
+  <section class="reveal" id="r4"><h2>Roadmap</h2><p>CHAL-REVEAL-4</p></section>
+
+  <div class="spacer">Long page · the chart below the fold loads when scrolled near.</div>
+
+  <section>
+    <h2>Charts</h2>
+    <p id="lazy-status">chart image not loaded yet</p>
+    <img id="chal-lazy-img" alt="chart" style="display:block;width:96px;height:96px">
+  </section>
+
+  <section>
+    <h2>Reader comments</h2>
+    <div id="feed"></div>
+  </section>
+
+  <script>
+    // 1) Late banner: the fetch is in flight when `load` fires and resolves
+    //    long after it, so only a network-idle wait observes its result.
+    fetch("/__delay/2000/banner.png").then(function () {
+      document.getElementById("late-banner").innerHTML =
+        "<h2>Summary</h2><p>CHAL-LATE-1</p>";
+    }).catch(function () {
+      document.getElementById("late-banner").innerHTML =
+        "<h2>Summary</h2><p>late banner failed to load</p>";
+    });
+
+    // 2) Reveal-on-scroll: sections stay at opacity 0 until scrolled into
+    //    view; printing never scrolls, so they print as blank space.
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) entry.target.classList.add("revealed");
+      });
+    });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+
+    // 3) Lazy chart: the real src lives in data-src until the image nears
+    //    the viewport; the caption marker appears only once it has loaded.
+    var lazyImg = document.getElementById("chal-lazy-img");
+    var lazyIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        lazyImg.src = lazyImg.getAttribute("data-src");
+        lazyIo.disconnect();
+      });
+    });
+    lazyImg.setAttribute("data-src", "/__delay/400/chart.png");
+    lazyImg.addEventListener("load", function () {
+      document.getElementById("lazy-status").textContent = "CHAL-LAZY-1";
+    });
+    lazyIo.observe(lazyImg);
+
+    // 4) Fetch-on-scroll comment feed: items are appended only when the
+    //    reader reaches the bottom, and each load re-checks whether more
+    //    are needed — the way real feeds drain. A capture that never
+    //    scrolls sees none of them.
+    var appended = 0;
+    var loading = false;
+    function maybeAppend() {
+      if (loading || appended >= 4) return;
+      var root = document.scrollingElement || document.documentElement;
+      if (root.scrollHeight - (window.scrollY + window.innerHeight) >= 150) return;
+      loading = true;
+      var n = appended + 1;
+      appended += 1;
+      fetch("/__chunk/" + n).then(function (response) { return response.text(); })
+        .then(function () {
+          // The marker is added by the page itself, so it does not depend on
+          // what the chunk endpoint returns.
+          document.getElementById("feed").insertAdjacentHTML(
+            "beforeend", "<p>CHAL-FEED-" + n + "</p>");
+          loading = false;
+          maybeAppend(); // still at the bottom? keep loading.
+        });
+    }
+    window.addEventListener("scroll", maybeAppend, { passive: true });
+  </script>
+</body>
+</html>

@@ -141,6 +141,67 @@ Reading it honestly:
 - Your machine will produce different numbers; reproduce with the command
   above (`dom2pdf benchmark --help` for scenarios, iterations, JSON output).
 
+## Prove it yourself — the accuracy challenge
+
+Benchmarks measure speed. This measures the thing that actually ruins a
+conversion: **content that never makes it into the PDF**.
+
+One fixture page (`fixtures/accuracy-challenge.html`) carries the four
+patterns that break naive print-to-PDF captures. Every gated block is tagged
+with a unique `CHAL-*` marker, so "the tool dropped my content" becomes
+something you *count* instead of something a vendor asserts:
+
+- **late injection** — a summary banner added by a request that resolves
+  after `load`
+- **reveal-on-scroll** — four sections at `opacity: 0` until an
+  IntersectionObserver reveals them (Wix/AOS-style pages)
+- **infinite scroll** — a comment feed appended by fetch-on-scroll
+- **lazy image** — a chart caption that appears only once a below-the-fold
+  image, swapped in from `data-src`, has loaded
+
+The script serves the page, converts it with four approaches, extracts text
+from each output PDF, and counts markers:
+
+```bash
+pnpm build && pnpm challenge
+```
+
+```text
+| approach                             | markers | still missing after its own best effort       |
+| ------------------------------------ | ------- | --------------------------------------------- |
+| Playwright `goto(waitUntil: load)`   | 2/12    | late 0/1 · reveal 0/4 · feed 0/4 · lazy 0/1   |
+| Playwright `goto(waitUntil: networkidle)` | 3/12 | reveal 0/4 · feed 0/4 · lazy 0/1             |
+| html2pdf.js (docs defaults)          | 0/12    | no text layer at all — 0 extractable chars    |
+| **dom2pdf** (defaults)               | **12/12** | —                                          |
+```
+
+(One run on the reference machine, 2026-10-18; times 148ms / 2685ms / 335ms /
+6765ms. The marker counts came out identical on every run we made. Full table in
+`artifacts/accuracy-challenge/summary.md`, all four PDFs next to it for
+side-by-side inspection.)
+
+What the misses look like on paper: the two Playwright PDFs are 8 pages with
+**pages 2, 3 and 4 completely blank** — Revenue, Retention, Reliability and
+Roadmap print as empty space, because `opacity: 0` text is never painted.
+Page 7 literally reads *"chart image not loaded yet"* where the lazy caption
+belongs. Waiting longer (`networkidle`) buys exactly one marker: the late
+banner. Scroll-gated content needs a **sweep**, not a stopwatch.
+
+Reading it honestly:
+
+- The one-liner isn't buggy. It prints precisely what is on screen at that
+  instant — the page simply isn't finished at that instant.
+- You *can* hand-roll the waiting and the scroll-sweeping. dom2pdf's
+  readiness engine **is** that code: written once, with a report that proves
+  it ran (here, fidelity self-verified at SSIM 0.999, plus a
+  `pdf.empty-pages` warning — which we checked: the fixture's own 2200px
+  spacer, not lost content).
+- html2pdf.js fails differently: its output is a rasterized image, so
+  nothing in it is searchable, selectable or extractable — 12 markers, 0 hits.
+- The speed trade is the honest one from the table above: on this fixture
+  dom2pdf took ~6.8s where the one-liner took ~0.15s. Paying seconds to get
+  every section is the entire point; paying nothing gets you blank pages.
+
 ## How a conversion works
 
 ```text
