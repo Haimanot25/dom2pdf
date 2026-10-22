@@ -1,0 +1,31 @@
+# Release validation, never publishing. On a version tag (or manually) this
+# packs each package, checks the file list and metadata, installs the packed
+# library into a clean directory, and smoke-tests the import.
+#
+# No npm token exists in this workflow and no publish step is possible here.
+# Publishing stays a manual, reviewed command: docs/releasing.md.
+
+name: Release check
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: pack · clean install · smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/release-check.mjs

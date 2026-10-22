@@ -26,6 +26,7 @@ pnpm test:unit
 pnpm build
 pnpm test:e2e
 pnpm benchmark --iterations 1 --warmup 0 --scenarios simple   # smoke
+pnpm release-check        # versions, tarball contents, clean install, publish dry-run
 ```
 
 All must exit 0 (unit/e2e may report their known skips). Also verify the
@@ -47,6 +48,10 @@ The container runs as a non-root user (`dom2pdf`, uid 10001), which the
 sandbox additionally requires.
 
 ## Publish
+
+Tag pushes trigger `.github/workflows/release-check.yml`, which repeats the
+pack/clean-install validation on a runner. It holds no npm token and cannot
+publish; publishing only happens through the command below.
 
 ```bash
 git commit -am "release: v0.1.0-alpha.1"

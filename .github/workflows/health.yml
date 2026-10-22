@@ -1,0 +1,132 @@
+# Weekly project-health check. The push/PR gate only runs when someone
+# touches the repo; this catches bit-rot that appears on its own — dependency
+# drift, expired upstream certificates, a breaking Chromium update.
+#
+# Failure handling: ONE tracking issue (fixed title + label) is opened or
+# updated in place, and closed automatically when the gate goes green again.
+# No duplicates, no noise on success. Least privilege: only the report job
+# may write, and only to issues.
+
+name: Project health
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: full gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test
+      - name: Dependency staleness (informational)
+        if: always()
+        run: |
+          {
+            echo "### Dependency staleness"
+            echo '```'
+            pnpm outdated || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  report:
+    name: report
+    needs: gate
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          GATE_RESULT: ${{ needs.gate.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const title = "Project health check";
+            const label = "health-check";
+            const gate = process.env.GATE_RESULT;
+            const runUrl = process.env.RUN_URL;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: label });
+            } catch {
+              await github.rest.issues.createLabel({
+                owner,
+                repo,
+                name: label,
+                color: "d73a4a",
+                description: "Weekly health-check findings",
+              });
+            }
+
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner,
+              repo,
+              labels: label,
+              state: "open",
+            });
+            const existing = open.find((issue) => issue.title === title && !issue.pull_request);
+
+            if (gate === "success") {
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: existing.number,
+                  body: `The scheduled gate is green again: ${runUrl}`,
+                });
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: existing.number,
+                  state: "closed",
+                });
+              }
+              return;
+            }
+
+            const body = [
+              "The scheduled project-health gate did not pass.",
+              "",
+              `- result: \`${gate}\``,
+              `- run: ${runUrl}`,
+              "",
+              "The first non-green step in the run above is the cause; its logs",
+              "have the details. When the weekly gate is green again this issue",
+              "closes itself.",
+              "",
+              "_Opened automatically by the weekly health check. Updated in",
+              "place rather than duplicated._",
+            ].join("\n");
+
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: existing.number,
+                body: `Still red: ${runUrl}`,
+              });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, labels: [label], body });
+            }

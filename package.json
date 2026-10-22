@@ -19,6 +19,7 @@
     "dom2pdf": "node apps/cli/dist/index.js",
     "benchmark": "node apps/cli/dist/index.js benchmark",
     "challenge": "node scripts/accuracy-challenge.mjs",
+    "release-check": "node scripts/release-check.mjs",
     "web": "node apps/webui/dist/index.js",
     "browser:install": "playwright install chromium"
   },

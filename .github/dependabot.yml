@@ -1,0 +1,27 @@
+# Dependabot: weekly, grouped, low-noise. Major bumps get their own PR so
+# they are reviewed deliberately; minor/patch land together.
+# Note: this repo pins exact versions, so every bump is an explicit diff.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "master"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "master"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(ci)"
