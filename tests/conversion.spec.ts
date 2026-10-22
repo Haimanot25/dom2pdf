@@ -220,6 +220,19 @@ test.describe("convert: deadlines and lifecycle", () => {
     expect(Date.now() - started).toBeLessThan(5_500);
   });
 
+  test("a deadline exhausted before navigation reports the navigation stage", async () => {
+    const attempt = converter.convert({
+      input: { type: "url", url: `${server.origin}/basic-text.html` },
+      security: { allowLoopback: true },
+      // 1ms cannot survive until navigation; the pre-navigation guard is the
+      // first deadline check, so the stage attribution is deterministic.
+      readiness: { timeoutMs: 1 },
+    });
+    const caught = await attempt.then(() => null, (error: unknown) => error);
+    expect(caught).toMatchObject({ code: "READINESS_TIMEOUT" });
+    expect((caught as { details?: Record<string, unknown> }).details?.["stage"]).toBe("navigation");
+  });
+
   test("save() writes the PDF bytes to disk", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "dom2pdf-save-"));
     try {

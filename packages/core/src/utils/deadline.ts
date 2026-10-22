@@ -46,9 +46,9 @@ export class Deadline {
     return Math.min(ms, this.remainingMs());
   }
 
-  throwIfExpired(code: ErrorCode, message: string): void {
+  throwIfExpired(code: ErrorCode, message: string, details: Record<string, unknown> = {}): void {
     if (this.expired) {
-      throw new Dom2PdfError({ code, message, details: { expiresAt: this.expiresAt } });
+      throw new Dom2PdfError({ code, message, details: { ...details, expiresAt: this.expiresAt } });
     }
   }
 }

@@ -202,6 +202,7 @@ class ConverterImpl implements Converter {
               readinessDeadline.throwIfExpired(
                 "READINESS_TIMEOUT",
                 `Readiness deadline (${normalized.readiness.timeoutMs}ms) elapsed before navigation started`,
+                { stage: "navigation" },
               );
               try {
                 await raceWithAbort(applyInput(page, plan, readinessDeadline.remainingMs()), signal);
@@ -267,6 +268,7 @@ class ConverterImpl implements Converter {
                 readinessDeadline.throwIfExpired(
                   "READINESS_TIMEOUT",
                   `Readiness deadline (${normalized.readiness.timeoutMs}ms) elapsed before rendering started`,
+                  { stage: "readiness" },
                 );
               }
 

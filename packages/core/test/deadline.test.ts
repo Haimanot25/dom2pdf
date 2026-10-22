@@ -37,4 +37,18 @@ describe("Deadline", () => {
   it("does not throw when not expired", () => {
     expect(() => Deadline.in(1_000).throwIfExpired("CANCELLED", "nope")).not.toThrow();
   });
+
+  it("merges caller details with expiresAt", () => {
+    const deadline = Deadline.at(Date.now() - 1);
+    try {
+      deadline.throwIfExpired("READINESS_TIMEOUT", "gone", { stage: "navigation" });
+      expect.unreachable("expired deadline must throw");
+    } catch (error) {
+      expect((error as Dom2PdfError).code).toBe("READINESS_TIMEOUT");
+      expect((error as Dom2PdfError).details).toMatchObject({
+        stage: "navigation",
+        expiresAt: deadline.expiresAt,
+      });
+    }
+  });
 });

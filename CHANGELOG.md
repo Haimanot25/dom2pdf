@@ -5,6 +5,16 @@ All notable changes to dom2pdf are documented here. Versions follow
 versions, and **error codes may be added in minor releases** (treat unknown
 codes as generic failures).
 
+## Unreleased
+
+### Error detail completeness
+
+`READINESS_TIMEOUT` raised when the readiness deadline elapsed **before
+navigation started** (or after readiness concluded but before rendering
+started) now carries `details.stage` (`navigation` / `readiness`), matching
+the documented contract that the error always names the stage that gave out.
+Details are additive; no error codes changed.
+
 ## 0.1.0-alpha.1 (2026-10-17)
 
 ### Object-aware pagination (`pagination.keepTogether`, opt-in)

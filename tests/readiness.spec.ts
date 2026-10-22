@@ -137,13 +137,16 @@ test.describe("readiness: selector", () => {
     const attempt = converter.convert({
       input: { type: "url", url: `${server.origin}/readiness-selector.html` },
       security: { allowLoopback: true },
-      readiness: { selector: "#never", timeoutMs: 1_200 },
+      // The budget spans navigation + the selector wait; a tighter budget
+      // (1200ms) let a loaded machine exhaust it during navigation, which
+      // reports stage "navigation" instead of the selector stage asserted here.
+      readiness: { selector: "#never", timeoutMs: 2_000 },
     });
 
     const caught = await attempt.then(() => null, (error: unknown) => error);
     expect(caught).toMatchObject({ code: "READINESS_TIMEOUT" });
     expect((caught as { details?: Record<string, unknown> }).details?.["stage"]).toBe("selector");
-    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(Date.now() - started).toBeLessThan(7_000);
   });
 });
 
