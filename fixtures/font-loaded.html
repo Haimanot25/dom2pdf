@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>dom2pdf fixture: declared font</title>
+    <style>
+      /* local() sources need no network, and availability varies by
+         environment — the regression this guards is the fonts-settled
+         readiness path plus the text layer, not the glyphs themselves. */
+      @font-face {
+        font-family: "Dom2PdfProbe";
+        src: local("DejaVu Serif"), local("Georgia"), local("Times New Roman");
+      }
+      body {
+        font-family: "Dom2PdfProbe", serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>FONT-LOADED-H1</h1>
+    <p>FONTCHECK-91X rendered under the declared family with a fallback chain.</p>
+  </body>
+</html>
