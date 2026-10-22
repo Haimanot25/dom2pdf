@@ -71,6 +71,22 @@ declined regardless of implementation quality.
 - The benchmark harness must never estimate a missing engine; it reports
   `skipped`.
 
+## Good first contributions
+
+Issues labeled
+[`good first issue`](https://github.com/Haimanot25/dom2pdf/labels/good%20first%20issue)
+are scoped for newcomers. Other small, welcome PRs:
+
+- A reproduction fixture (`fixtures/`) plus an e2e test (`tests/`) for an
+  edge case you hit.
+- A docs example that misled you, corrected in place — docs moving with
+  reality is a project rule.
+- A benchmark scenario (`packages/benchmark`) for a document shape the
+  harness does not cover yet.
+- An error message that failed to tell you what to do next.
+
+Small beats large: a focused PR with a test merges fast.
+
 ## Questions
 
 [Open an issue](https://github.com/Haimanot25/dom2pdf/issues) — questions

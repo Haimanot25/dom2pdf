@@ -472,6 +472,20 @@ Every failure is a `Dom2PdfError` with a stable `code` you can branch on:
 CLI exit codes: `0` ok · `2` usage · `3` conversion failed · `4` quality
 policy rejected · `130` SIGINT. Full table: [docs/api.md](docs/api.md).
 
+## Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| Blank or half-empty PDF on a modern site | Content gated behind scroll (`opacity: 0` sections, infinite feeds, lazy images) prints blank unless it is swept first. The sweep is on by default — if you turned it off (`lazyLoad: false`), that is the cause. See the accuracy challenge above. |
+| `READINESS_TIMEOUT` | The page never settled within `readiness.timeoutMs` (30s default); the error's `details.stage` names the phase that gave out. For long-polling or chatty pages set `readiness.networkIdleMs: 0`; for a genuinely slow page raise `timeoutMs`. |
+| Text renders in the wrong font | The page's own font never loaded. Make it fail fast: `readiness.waitForFonts: ["Family Name"]`. Failed faces also surface as observed warnings in the report. |
+| Chromium fails to launch on a server | Headless Chromium needs a real OS environment (user namespaces, `/dev/shm`). Use the Dockerfile — [docs/releasing.md](docs/releasing.md) shows the required run flags. dom2pdf never disables Chromium's sandbox. |
+| CLI exits `4` (`QUALITY_POLICY_FAILED`) | A quality policy rejected the output. The report attached to the error carries the measured numbers — rerun with `--json`. |
+| A conversion failed and you want the page's story | `--diagnostics` writes a bundle (console transcript, failed requests, DOM, screenshot) next to the output. Redact before sharing — it contains page content. |
+
+Still stuck? [Open a bug report](https://github.com/Haimanot25/dom2pdf/issues/new?template=bug_report.yml)
+with the `--json` report — that is usually enough to find it.
+
 ## Documentation
 
 - [Getting started](docs/getting-started.md) — build, first conversion, CLI basics
