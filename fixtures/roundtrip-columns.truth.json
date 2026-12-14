@@ -1,0 +1,34 @@
+{
+  "$schema": "dom2pdf round-trip fixture truth",
+  "schemaVersion": 1,
+  "fixture": "fixtures/roundtrip-columns.html",
+  "description": "Two-column CSS column-flow article: bold atomic markers must extract in document order across column breaks.",
+  "generator": {
+    "tool": "dom2pdf-cli",
+    "version": "0.1.0-alpha.1",
+    "engine": "Chromium (Playwright bundled)",
+    "regenerate": "dom2pdf convert fixtures/roundtrip-columns.html roundtrip-columns.pdf"
+  },
+  "minPages": 1,
+  "title": "COLUMN-FLOW-ARTICLE",
+  "markers": [
+    "COL-01",
+    "COL-02",
+    "COL-03",
+    "COL-04",
+    "COL-05",
+    "COL-06",
+    "COL-07",
+    "COL-08",
+    "COL-09",
+    "COL-10",
+    "COL-11",
+    "COL-12",
+    "COL-13",
+    "COL-14"
+  ],
+  "claims": {
+    "columnCount": 2,
+    "markerCount": 14
+  }
+}

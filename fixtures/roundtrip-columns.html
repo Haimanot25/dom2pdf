@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>dom2pdf fixture: round-trip multi-column article</title>
+    <style>
+      /* Two-column CSS column flow: markers are atomic spans so a column
+         break mid-paragraph can never split a ground-truth string. */
+      body {
+        font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
+        margin: 2rem;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      .columns {
+        column-count: 2;
+        column-gap: 24px;
+      }
+      .columns p {
+        margin: 0 0 0.8em;
+      }
+      .marker {
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>COLUMN-FLOW-ARTICLE</h1>
+    <div class="columns">
+      <p><span class="marker">COL-01</span> Column flow starts here, and the first claim is specific: the pilot processed 4,812 invoices with no manual review.</p>
+      <p><span class="marker">COL-02</span> The second claim follows the same shape: 19 warehouses reported cycle counts within 0.3 percent of ledger values.</p>
+      <p><span class="marker">COL-03</span> Third, the reconciliation job ran in 6.5 seconds on commodity hardware, down from 41 seconds the previous quarter.</p>
+      <p><span class="marker">COL-04</span> Fourth, exception handling moved upstream: 87 percent of malformed rows are now rejected at ingest with typed reasons.</p>
+      <p><span class="marker">COL-05</span> Fifth, retention stayed honest: audit records are kept for 7 years, exactly as the policy file specifies.</p>
+      <p><span class="marker">COL-06</span> Sixth, throughput peaked at 1,240 documents per minute during the overnight batch, with zero dropped jobs.</p>
+      <p><span class="marker">COL-07</span> Seventh, the drift detector fired twice last month, both times on genuine schema changes, never on noise.</p>
+      <p><span class="marker">COL-08</span> Eighth, cost tracking showed 312 dollars of compute for the whole run, a figure the finance team could audit line by line.</p>
+      <p><span class="marker">COL-09</span> Ninth, onboarding a new parser takes one afternoon: point it at the contract file, run the corpus, read the diff.</p>
+      <p><span class="marker">COL-10</span> Tenth, the corpus itself is versioned: 13 public cases, 4,100 assertions, every one reproducible from a JSON manifest.</p>
+      <p><span class="marker">COL-11</span> Eleventh, failures are informative: each miss reports the exact invariant, the received value, and the expected rational.</p>
+      <p><span class="marker">COL-12</span> Twelfth, the team reviews every score change before it lands; a green number nobody can explain does not ship.</p>
+      <p><span class="marker">COL-13</span> Thirteenth, the numbers here are illustrative prose for a layout test, not measurements from any real deployment.</p>
+      <p><span class="marker">COL-14</span> Last: this paragraph sits wherever the column balance ends it, and the marker above must still extract cleanly.</p>
+    </div>
+  </body>
+</html>

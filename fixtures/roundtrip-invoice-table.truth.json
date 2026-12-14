@@ -1,0 +1,78 @@
+{
+  "$schema": "dom2pdf round-trip fixture truth",
+  "schemaVersion": 1,
+  "fixture": "fixtures/roundtrip-invoice-table.html",
+  "description": "Dense 28-row invoice spanning two pages: page-split rows, repeated table header, and exact decimal arithmetic for parser invariants.",
+  "generator": {
+    "tool": "dom2pdf-cli",
+    "version": "0.1.0-alpha.1",
+    "engine": "Chromium (Playwright bundled)",
+    "regenerate": "dom2pdf convert fixtures/roundtrip-invoice-table.html roundtrip-invoice-table.pdf"
+  },
+  "minPages": 2,
+  "header": [
+    "INVOICE-2026-0142",
+    "SKU",
+    "Description",
+    "Qty",
+    "Unit price",
+    "Amount"
+  ],
+  "rows": [
+    { "sku": "SKU-1001", "description": "Industrial bearing 6205", "qty": "240", "unitPrice": "4.25", "amount": "1,020.00" },
+    { "sku": "SKU-1002", "description": "Hydraulic hose 3/8 in", "qty": "85", "unitPrice": "12.80", "amount": "1,088.00" },
+    { "sku": "SKU-1003", "description": "Filter cartridge Type-C", "qty": "500", "unitPrice": "2.15", "amount": "1,075.00" },
+    { "sku": "SKU-1004", "description": "Steel bracket 90mm", "qty": "1,200", "unitPrice": "0.68", "amount": "816.00" },
+    { "sku": "SKU-1005", "description": "Control relay 24V", "qty": "60", "unitPrice": "18.75", "amount": "1,125.00" },
+    { "sku": "SKU-1006", "description": "Sensor M18 inductive", "qty": "150", "unitPrice": "22.40", "amount": "3,360.00" },
+    { "sku": "SKU-1007", "description": "Cable gland M20", "qty": "2,000", "unitPrice": "0.42", "amount": "840.00" },
+    { "sku": "SKU-1008", "description": "Panel meter digital", "qty": "45", "unitPrice": "36.80", "amount": "1,656.00" },
+    { "sku": "SKU-1009", "description": "Gasket set nitrile", "qty": "300", "unitPrice": "1.35", "amount": "405.00" },
+    { "sku": "SKU-1010", "description": "Drive belt A-section", "qty": "220", "unitPrice": "6.55", "amount": "1,441.00" },
+    { "sku": "SKU-1011", "description": "Lubricant spray 500ml", "qty": "96", "unitPrice": "8.25", "amount": "792.00" },
+    { "sku": "SKU-1012", "description": "Pressure gauge 0-16 bar", "qty": "72", "unitPrice": "14.25", "amount": "1,026.00" },
+    { "sku": "SKU-1013", "description": "Bearing grease cartridge", "qty": "180", "unitPrice": "3.40", "amount": "612.00" },
+    { "sku": "SKU-1014", "description": "Pneumatic fitting 6mm", "qty": "900", "unitPrice": "1.10", "amount": "990.00" },
+    { "sku": "SKU-1015", "description": "Solenoid valve 1/4in", "qty": "40", "unitPrice": "44.50", "amount": "1,780.00" },
+    { "sku": "SKU-1016", "description": "Thermal fuse 250V", "qty": "400", "unitPrice": "1.85", "amount": "740.00" },
+    { "sku": "SKU-1017", "description": "Encoder cable 5m", "qty": "75", "unitPrice": "28.60", "amount": "2,145.00" },
+    { "sku": "SKU-1018", "description": "Motor mount plate", "qty": "130", "unitPrice": "9.90", "amount": "1,287.00" },
+    { "sku": "SKU-1019", "description": "Silicone sealant 310ml", "qty": "240", "unitPrice": "5.75", "amount": "1,380.00" },
+    { "sku": "SKU-1020", "description": "Zip ties 200mm", "qty": "5,000", "unitPrice": "0.09", "amount": "450.00" },
+    { "sku": "SKU-1021", "description": "Warning label set", "qty": "600", "unitPrice": "0.55", "amount": "330.00" },
+    { "sku": "SKU-1022", "description": "Fuse holder blade", "qty": "350", "unitPrice": "2.30", "amount": "805.00" },
+    { "sku": "SKU-1023", "description": "Cooling fan 120mm", "qty": "90", "unitPrice": "16.40", "amount": "1,476.00" },
+    { "sku": "SKU-1024", "description": "Terminal block 12way", "qty": "260", "unitPrice": "3.95", "amount": "1,027.00" },
+    { "sku": "SKU-1025", "description": "Cable tie mount", "qty": "1,500", "unitPrice": "0.16", "amount": "240.00" },
+    { "sku": "SKU-1026", "description": "Hex bolt M8 x 40", "qty": "4,000", "unitPrice": "0.14", "amount": "560.00" },
+    { "sku": "SKU-1027", "description": "Lock washer M8", "qty": "4,000", "unitPrice": "0.05", "amount": "200.00" },
+    { "sku": "SKU-1028", "description": "Threadlocker 10ml", "qty": "110", "unitPrice": "7.80", "amount": "858.00" }
+  ],
+  "totalRows": [
+    { "label": "Subtotal", "value": "29,524.00" },
+    { "label": "Trade discount", "value": "500.00" },
+    { "label": "Taxable base", "value": "29,024.00" },
+    { "label": "Tax (8.5%)", "value": "2,467.04" },
+    { "label": "Total due", "value": "31,491.04" }
+  ],
+  "meta": [
+    "Bill to: Northwind Trading Ltd",
+    "Terms: Net 30",
+    "Currency: USD",
+    "Payment reference: INV-2026-0142-WIRE"
+  ],
+  "claims": {
+    "currency": "USD",
+    "rowSumCents": 2952400,
+    "discountCents": 50000,
+    "taxableCents": 2902400,
+    "taxRatePercent": 8.5,
+    "taxCents": 246704,
+    "totalDueCents": 3149104,
+    "relations": [
+      "rowSumCents - discountCents == taxableCents",
+      "round(taxableCents * taxRatePercent / 100) == taxCents",
+      "taxableCents + taxCents == totalDueCents"
+    ]
+  }
+}
