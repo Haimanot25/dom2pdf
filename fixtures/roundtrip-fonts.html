@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>dom2pdf fixture: subsetted @font-face</title>
+    <style>
+      /* A deliberately subsetted @font-face: the embedded font holds only the
+         glyphs on this page, so PDF glyph ids carry no Unicode meaning and the
+         ToUnicode CMap is the only way a parser gets the text back. Ligature
+         sequences (-> == != <= >=) and accented glyphs are the sharp edges.
+         Font: JetBrains Mono subset, SIL Open Font License (fonts/OFL.txt). */
+      @font-face {
+        font-family: "Dom2PdfSubsetMono";
+        src: url("./fonts/roundtrip-subset.ttf") format("truetype");
+      }
+      body {
+        font-family: "Dom2PdfSubsetMono", monospace;
+        margin: 2rem;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      p {
+        margin: 0 0 0.6em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>TOUNICODE-SUBSET-ARTICLE</h1>
+    <p>TOK-01: office waffle efficient fluff</p>
+    <p>TOK-02: Grüße é ß ü naïve résumé</p>
+    <p>TOK-03: € ± ° × ½</p>
+    <p>TOK-04: a -> b</p>
+    <p>TOK-05: 0123456789 .,:;()%</p>
+    <p>TOK-06: 0.1 2.5 3.75 1,024.50</p>
+  </body>
+</html>

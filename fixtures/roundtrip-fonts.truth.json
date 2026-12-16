@@ -1,0 +1,32 @@
+{
+  "$schema": "dom2pdf round-trip fixture truth",
+  "schemaVersion": 1,
+  "fixture": "fixtures/roundtrip-fonts.html",
+  "description": "Subsetted @font-face: the embedded font holds only this page's glyphs, so PDF glyph ids carry no Unicode meaning and extraction depends entirely on the ToUnicode CMap. Covers f-ligature words (fi/ff/fl), accented glyphs, currency and math symbols, and one programming ligature (->).",
+  "generator": {
+    "tool": "dom2pdf-cli",
+    "version": "0.1.0-alpha.1",
+    "engine": "Chromium (Playwright bundled)",
+    "regenerate": "dom2pdf convert fixtures/roundtrip-fonts.html roundtrip-fonts.pdf"
+  },
+  "minPages": 1,
+  "title": "TOUNICODE-SUBSET-ARTICLE",
+  "font": {
+    "family": "Dom2PdfSubsetMono",
+    "file": "fixtures/fonts/roundtrip-subset.ttf",
+    "source": "JetBrains Mono 400 (latin), subsetted to the glyphs on this page with pyftsubset",
+    "license": "SIL Open Font License 1.1 - see fixtures/fonts/OFL.txt"
+  },
+  "markers": [
+    { "id": "TOK-01", "expect": ["office", "waffle", "efficient", "fluff"] },
+    { "id": "TOK-02", "expect": ["Grüße", "naïve", "résumé"] },
+    { "id": "TOK-03", "expect": ["€", "±", "°", "×", "½"] },
+    { "id": "TOK-04", "expect": ["a -> b"] },
+    { "id": "TOK-05", "expect": ["0123456789", ".,:;()%"] },
+    { "id": "TOK-06", "expect": ["0.1", "2.5", "3.75", "1,024.50"] }
+  ],
+  "claims": {
+    "subsetOnly": true,
+    "note": "Known limit measured while building this fixture: with operator ligatures enabled, ==, !=, <= and >= extract as \"-=\" (the ligature glyph ToUnicode mapping is wrong); fi/fl ligature words and -> extract exactly. Those sequences are therefore not part of the asserted text."
+  }
+}

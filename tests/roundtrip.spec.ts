@@ -43,6 +43,13 @@ interface ColumnsTruth {
   claims: { markerCount: number };
 }
 
+interface FontsTruth {
+  fixture: string;
+  minPages: number;
+  title: string;
+  markers: Array<{ id: string; expect: string[] }>;
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function loadTruth<T>(name: string): T {
@@ -51,12 +58,14 @@ function loadTruth<T>(name: string): T {
 
 const invoice = loadTruth<InvoiceTruth>("roundtrip-invoice-table.truth.json");
 const columns = loadTruth<ColumnsTruth>("roundtrip-columns.truth.json");
+const fonts = loadTruth<FontsTruth>("roundtrip-fonts.truth.json");
 
 let server: FixtureServer;
 let converter: Converter;
 let invoicePages: number;
 let invoiceText: string;
 let columnsText: string;
+let fontsText: string;
 
 test.beforeAll(async () => {
   server = await startFixtureServer();
@@ -76,6 +85,15 @@ test.beforeAll(async () => {
   });
   expect(columnsResult.report.status).toBe("succeeded");
   columnsText = (await extractPdfText(columnsResult.bytes)).join("\n");
+
+  const fontsResult = await converter.convert({
+    input: { type: "url", url: `${server.origin}/roundtrip-fonts.html` },
+    security: { allowLoopback: true },
+  });
+  expect(fontsResult.report.status).toBe("succeeded");
+  const readiness = fontsResult.report.checks.find((check) => check.id === "readiness");
+  expect(readiness?.detail).toContain("fonts settled");
+  fontsText = (await extractPdfText(fontsResult.bytes)).join("\n");
 });
 
 test.afterAll(async () => {
@@ -153,6 +171,21 @@ test.describe("round-trip fixture extraction", () => {
       const index = columnsText.indexOf(marker);
       expect(index, `${marker} extracted out of order`).toBeGreaterThan(previous);
       previous = index;
+    }
+  });
+
+  test("fonts: subsetted glyphs extract through ToUnicode in document order", () => {
+    expect(fontsText).toContain(fonts.title);
+
+    let previous = -1;
+    for (const marker of fonts.markers) {
+      const index = fontsText.indexOf(marker.id);
+      expect(index, `missing ${marker.id}`).toBeGreaterThan(-1);
+      expect(index, `${marker.id} extracted out of order`).toBeGreaterThan(previous);
+      previous = index;
+      for (const value of marker.expect) {
+        expect(fontsText, `${marker.id} lost ${value}`).toContain(value);
+      }
     }
   });
 });
