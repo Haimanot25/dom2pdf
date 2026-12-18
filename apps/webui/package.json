@@ -19,7 +19,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "commander": "15.0.0",
+    "commander": "15.1.0",
     "dom2pdf-js": "workspace:*"
   }
 }
